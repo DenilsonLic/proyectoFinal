@@ -1,0 +1,207 @@
+:root {
+            --color-primary: #49644a; /* Verde brillante */
+            --color-secondary: #388E3C; /* Verde oscuro */
+            --color-background-light: #F4F4F4; /* Fondo del formulario */
+            --color-background-dark: #6a8d4a; /* Fondo del área de la imagen */
+            --color-text-dark: #333;
+            --color-text-light: #fff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background-color: var(--color-background-dark);
+        }
+
+        .contenedor-principal {
+            display: flex;
+            width: 85%;
+            max-width: 1100px;
+            height: 90%;
+            max-height: 750px; /* Un poco más alto para el formulario de registro */
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        /* ---------------------------------------------------- */
+        /* IZQUIERDA: Área de Imagen/Logo */
+        /* ---------------------------------------------------- */
+        .area-imagen {
+            flex: 1;
+            background: linear-gradient(135deg, var(--color-secondary), var(--color-primary));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--color-text-light);
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+        .contenido-imagen {
+            z-index: 2;
+        }
+        .contenido-imagen h2 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        .contenido-imagen p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Estilos específicos para la imagen dentro del área verde */
+        .contenido-imagen img {
+            max-width: 80%; /* Ajusta el tamaño de la imagen */
+            max-height: 200px; /* Limita la altura */
+            height: auto;
+            border-radius: 10px;
+            margin-top: 20px;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* ---------------------------------------------------- */
+        /* DERECHA: Área del Formulario de Registro */
+        /* ---------------------------------------------------- */
+        .contenedor-registro { /* Nueva clase para el área del formulario */
+            flex: 1;
+            background-color: var(--color-background-light);
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: var(--color-text-dark);
+            min-width: 350px;
+            overflow-y: auto; /* Permite desplazamiento si hay muchos campos */
+        }
+
+        .contenedor-registro h1 {
+            color: var(--color-secondary);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        /* Estilos de Entradas, Select y Botón */
+        .grupo-entrada {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #ccc;
+            padding: 5px 0;
+        }
+
+        .grupo-entrada svg {
+            color: var(--color-secondary);
+            margin-right: 10px;
+            min-width: 20px;
+        }
+
+        .contenedor-registro input,
+        .contenedor-registro select {
+            flex-grow: 1;
+            padding: 10px 0;
+            border: none;
+            outline: none;
+            background: none;
+            color: var(--color-text-dark);
+            font-size: 1rem;
+        }
+
+        .contenedor-registro select {
+            /* Asegura que el select se vea bien y limpio */
+            border: none;
+            border-bottom: 2px solid #ccc;
+            background-color: transparent;
+            cursor: pointer;
+            padding: 10px 5px;
+            color: var(--color-text-dark);
+        }
+
+        .contenedor-registro select option {
+            /* Estilo para las opciones del select */
+            background-color: var(--color-background-light);
+            color: var(--color-text-dark);
+        }
+
+        .contenedor-registro button {
+            width: 100%;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            background: var(--color-primary);
+            color: var(--color-text-light);
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 25px;
+            box-shadow: 0 4px 10px rgba(76, 175, 80, 0.4);
+        }
+
+        .contenedor-registro button:hover {
+            background: var(--color-secondary);
+            transform: translateY(-2px);
+        }
+
+        .contenedor-registro p {
+            margin-top: 30px;
+            font-size: 0.9rem;
+            color: var(--color-text-dark);
+        }
+
+        .contenedor-registro a {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+        .contenedor-registro a:hover {
+            color: var(--color-secondary);
+        }
+
+        .mensaje-estado {
+            margin-top: 15px;
+            font-weight: 600;
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .mensaje-exito {
+            color: var(--color-primary);
+            background-color: #e8f5e9;
+        }
+
+        .mensaje-error {
+            color: #d32f2f;
+            background-color: #ffebee;
+        }
+
+        /* ---------------------------------------------------- */
+        /* RESPONSIVIDAD (Móviles) */
+        /* ---------------------------------------------------- */
+        @media (max-width: 850px) {
+            .contenedor-principal {
+                flex-direction: column;
+                width: 95%;
+                height: auto;
+                max-height: none;
+            }
+            .area-imagen {
+                height: 180px;
+                order: 1;
+                border-radius: 20px 20px 0 0;
+            }
+            .contenedor-registro {
+                order: 2;
+                padding: 40px 30px;
+                border-radius: 0 0 20px 20px;
+            }
+        }

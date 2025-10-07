@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro - MyPlanner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+     <link rel="stylesheet" href="registro.css">
+</head>
+<body>
+<div class="contenedor-principal">
+    <div class="area-imagen">
+        <div class="contenido-imagen">
+            <h2>GOODPLAN</h2>
+            <p>Únete y comienza a organizar tu vida académica y personal.</p>
+            <img th:src="@{/templates/image.png}" alt="logo de loro"/>
+        </div>
+    </div>
+
+    <div class="contenedor-registro">
+        <h1>Registro de Usuario</h1>
+
+        <!-- Formulario con Thymeleaf -->
+        <form th:action="@{/registro}" th:object="${usuario}" method="post" style="width: 100%;">
+
+            <div class="grupo-entrada">
+                <input type="text" th:field="*{nombre_usuario}" placeholder="Nombre de Usuario" required>
+            </div>
+
+            <div class="grupo-entrada">
+                <input type="email" th:field="*{email}" placeholder="Correo Electrónico" required>
+            </div>
+
+            <div class="grupo-entrada">
+                <input type="password" th:field="*{contrasena}" placeholder="Contraseña" required>
+            </div>
+
+            <div class="grupo-entrada">
+                <select th:field="*{rol}" required>
+                    <option value="USUARIO">Usuario Estándar</option>
+                    <option value="ADMIN">Administrador</option>
+                </select>
+            </div>
+
+            <button type="submit">Registrar Cuenta</button>
+        </form>
+
+        <!-- Mensaje de estado -->
+        <div th:if="${mensaje}" th:text="${mensaje}"
+             th:classappend="${exito} ? 'mensaje-exito' : 'mensaje-error'"
+             class="mensaje-estado"></div>
+
+        <p>¿Ya tienes una cuenta? <a th:href="@{/login}">Iniciar Sesión</a></p>
+    </div>
+</div>
+</body>
+</html>

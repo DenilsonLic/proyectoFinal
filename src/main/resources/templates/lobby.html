@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lobby - Gestor de Proyectos</title>
+    <!-- Usamos Poppins para un look moderno -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* New Green Color Variables */
+        :root {
+            --color-primary: #4CAF50;    /* Principal Green */
+            --color-secondary: #388E3C;  /* Darker Green */
+            --color-text-light: #e0e0e0; /* Light text */
+            --color-bg-dark: #0D100D;    /* Body Background (very dark green/black) */
+            --color-bg-sidebar: #111612; /* Sidebar BG */
+            --color-bg-main: #141A15;    /* Main Content BG */
+            --color-bg-card: #1C241E;    /* Calendar/Top Bar BG */
+            --color-border: #2C352E;     /* Border/Input BG */
+            --color-day-cell: #1F2721;   /* Day Cell Default BG */
+            --color-accent-text: #e0ffe0; /* Brightest text on dark BG */
+        }
+
+        /* ===== ESTILOS GENERALES ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Poppins", sans-serif;
+        }
+
+        body {
+            background: var(--color-bg-dark);
+            color: var(--color-text-light);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .diseño {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            height: 100vh;
+        }
+
+        /* ===== BARRA LATERAL ===== */
+        .barra-lateral {
+            background: linear-gradient(180deg, var(--color-bg-sidebar), var(--color-bg-dark));
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 25px 15px;
+            border-right: 1px solid var(--color-border);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            color: var(--color-primary);
+            margin-bottom: 40px;
+            text-shadow: 0 0 5px var(--color-primary);
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            gap: 10px;
+        }
+
+        .menu a {
+            text-decoration: none;
+            color: var(--color-text-light);
+            padding: 10px 15px;
+            border-radius: 8px;
+            transition: 0.4s ease; /* Transición más larga para más animación */
+        }
+
+        .menu a:hover,
+        .menu a.activo {
+            background: var(--color-primary);
+            color: #000;
+            font-weight: 600;
+            transform: translateX(5px); /* Pequeño deslizamiento al hacer hover */
+            box-shadow: 0 2px 10px var(--color-primary);
+        }
+
+        /* ===== CONTENIDO PRINCIPAL ===== */
+        .contenido-principal {
+            display: flex;
+            flex-direction: column;
+            background: var(--color-bg-main);
+        }
+
+        /* ===== BARRA SUPERIOR ===== */
+        .barra-superior {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: var(--color-bg-card);
+            border-bottom: 1px solid var(--color-border);
+        }
+
+        .buscador-contenedor {
+            flex: 1;
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .barra-busqueda {
+            width: 300px;
+            padding: 10px 15px;
+            border-radius: 25px;
+            border: none;
+            background: var(--color-border);
+            color: var(--color-text-light);
+            font-size: 1rem;
+            outline: none;
+            transition: 0.4s ease;
+        }
+
+        .barra-busqueda:focus {
+            background: var(--color-bg-dark);
+            box-shadow: 0 0 10px var(--color-primary);
+        }
+
+        .navegacion-mes {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .navegacion-mes h2 {
+            color: var(--color-primary);
+            font-size: 1.4rem;
+        }
+
+        .btn-nav {
+            background: transparent;
+            border: 1px solid var(--color-primary);
+            color: var(--color-primary);
+            border-radius: 50%;
+            width: 38px;
+            height: 38px;
+            cursor: pointer;
+            transition: 0.4s ease;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-nav:hover {
+            background: var(--color-primary);
+            color: #000;
+            transform: scale(1.1); /* Animación de escala */
+        }
+
+        /* ===== CALENDARIO ===== */
+        .seccion-calendario {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px 40px;
+        }
+
+        .cuadricula-calendario {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+            background: var(--color-bg-card);
+            padding: 25px;
+            border-radius: 20px;
+            /* Usamos rgba para un color de sombra verde más intenso */
+            box-shadow: 0 0 25px rgba(76, 175, 80, 0.25); 
+            width: 100%;
+            max-width: 950px;
+            height: 75vh;
+            overflow: hidden;
+            animation: aparecer 0.8s ease-out; /* Animación más larga y suave */
+        }
+
+        .cuadricula-calendario div {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            transition: background 0.4s, color 0.4s, transform 0.4s; /* Transiciones detalladas */
+            font-size: 0.95rem;
+            padding: 10px 5px;
+        }
+
+        .nombre-dia {
+            font-weight: 600;
+            color: #aaa;
+        }
+
+        .dia {
+            background: var(--color-day-cell);
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dia:hover {
+            background: var(--color-secondary);
+            color: #fff;
+            font-weight: 600;
+            transform: scale(1.05);
+            /* Animación de sombra de pulso al hacer hover */
+            box-shadow: 0 0 15px var(--color-primary); 
+            z-index: 10;
+        }
+
+        .hoy {
+            background: var(--color-primary);
+            color: #000;
+            font-weight: 700;
+            border: 3px solid var(--color-accent-text);
+            animation: pulse-border 2s infinite; /* Nueva animación */
+        }
+
+        .otro-mes {
+            opacity: 0.4;
+        }
+        
+        /* Animación para el día de hoy */
+        @keyframes pulse-border {
+            0% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(76, 175, 80, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(76, 175, 80, 0); }
+        }
+
+        @keyframes aparecer {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ===== BOTÓN FLOTANTE ===== */
+        .btn-agregar {
+            position: fixed;
+            bottom: 25px;
+            right: 30px;
+            background: var(--color-primary);
+            color: #000;
+            border: none;
+            border-radius: 50%;
+            width: 65px;
+            height: 65px;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 0 25px rgba(76, 175, 80, 0.5);
+            transition: 0.4s ease;
+        }
+
+        .btn-agregar:hover {
+            transform: scale(1.1) rotate(90deg);
+            box-shadow: 0 0 40px rgba(76, 175, 80, 0.9);
+        }
+
+        /* ===== SISTEMA DE MENSAJES (Reemplazo de alert) ===== */
+        .message-display {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            background-color: var(--color-secondary);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, transform 0.3s, visibility 0.3s;
+            font-weight: 600;
+        }
+        .message-display.show {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1100px) {
+            .diseño { grid-template-columns: 200px 1fr; }
+            .barra-busqueda { width: 220px; }
+        }
+
+        @media (max-width: 900px) {
+            .barra-lateral { display: none; }
+            .diseño { grid-template-columns: 1fr; }
+            .barra-superior { padding: 15px 20px; }
+            .seccion-calendario { padding: 15px 20px; }
+            .cuadricula-calendario { height: 85vh; }
+            .btn-agregar { right: 15px; bottom: 15px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="diseño">
+
+        <!-- BARRA LATERAL -->
+        <aside class="barra-lateral">
+            <!-- Cambiamos el logo y el color -->
+            <h2 class="logo">✅ GOODPLAN</h2> 
+            <nav class="menu">
+                <a href="#" class="activo">Inicio</a>
+                <a href="#">Ver Proyectos</a>
+                <a href="#">Tareas Pendientes</a>
+                <a href="#">Asignaciones</a>
+                <a href="#">Personas</a>
+                <a href="#">Agregar Proyecto/Tarea</a>
+            </nav>
+        </aside>
+
+        <!-- SECCIÓN PRINCIPAL -->
+        <main class="contenido-principal">
+
+            <!-- BARRA SUPERIOR -->
+            <header class="barra-superior">
+                <div class="buscador-contenedor">
+                    <input type="text" placeholder="🔍 Buscar eventos o tareas..." class="barra-busqueda">
+                </div>
+                <div class="navegacion-mes">
+                    <button id="mes-anterior" class="btn-nav">⟨</button>
+                    <h2 id="mes-ano">Octubre 2025</h2>
+                    <button id="mes-siguiente" class="btn-nav">⟩</button>
+                </div>
+            </header>
+
+            <!-- CALENDARIO -->
+            <section class="seccion-calendario">
+                <div class="cuadricula-calendario" id="calendar"></div>
+            </section>
+        </main>
+        
+        <!-- ELEMENTO PARA MOSTRAR MENSAJES (Reemplazo de alert) -->
+        <div id="message-display" class="message-display"></div>
+
+        <!-- BOTÓN FLOTANTE -->
+        <button class="btn-agregar" id="btnAgregar">＋</button>
+    </div>
+
+    <script>
+        // ===== SELECCIÓN DE ELEMENTOS DEL DOM =====
+        const calendario = document.getElementById("calendar");
+        const mesAno = document.getElementById("mes-ano");
+        const btnMesAnterior = document.getElementById("mes-anterior");
+        const btnMesSiguiente = document.getElementById("mes-siguiente");
+        // Nuevo elemento para mostrar mensajes
+        const messageDisplay = document.getElementById("message-display");
+
+        let fechaActual = new Date();
+
+        // ===== FUNCIÓN PARA MOSTRAR MENSAJES (Reemplazo de alert) =====
+        const mostrarMensaje = (texto) => {
+            messageDisplay.textContent = texto;
+            messageDisplay.classList.add("show");
+            // Ocultar después de 3 segundos
+            setTimeout(() => {
+                messageDisplay.classList.remove("show");
+            }, 3000);
+        };
+
+        // ===== FUNCIÓN PARA DIBUJAR EL CALENDARIO =====
+        const dibujarCalendario = () => {
+            const año = fechaActual.getFullYear();
+            const mes = fechaActual.getMonth();
+
+            const primerDiaMes = new Date(año, mes, 1);
+            const ultimoDiaMes = new Date(año, mes + 1, 0);
+
+            const ultimoDiaMesAnterior = new Date(año, mes, 0).getDate();
+            // Ajuste para que la semana empiece en Lunes (1) y Domingo sea (7)
+            const indicePrimerDia = primerDiaMes.getDay() === 0 ? 7 : primerDiaMes.getDay(); 
+
+            const meses = [
+                "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+                "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+            ];
+
+            // Actualiza encabezado con mes y año
+            mesAno.textContent = `${meses[mes]} ${año}`;
+            calendario.innerHTML = "";
+
+            // ===== NOMBRES DE LOS DÍAS =====
+            const nombresDias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+            nombresDias.forEach(nombre => {
+                const celda = document.createElement("div");
+                celda.classList.add("nombre-dia");
+                celda.textContent = nombre;
+                calendario.appendChild(celda);
+            });
+
+            // ===== DÍAS DEL MES ANTERIOR =====
+            // El índice 1 es Lunes, queremos que empiece la cuadrícula en Lunes,
+            // por eso la resta es (indicePrimerDia - 1) casillas vacías (días del mes anterior)
+            const diasMesAnterior = indicePrimerDia - 1;
+            for (let x = diasMesAnterior; x > 0; x--) {
+                const dia = document.createElement("div");
+                dia.classList.add("dia", "otro-mes");
+                dia.textContent = ultimoDiaMesAnterior - x + 1;
+                calendario.appendChild(dia);
+            }
+
+            // ===== DÍAS DEL MES ACTUAL =====
+            for (let i = 1; i <= ultimoDiaMes.getDate(); i++) {
+                const dia = document.createElement("div");
+                dia.classList.add("dia");
+                dia.textContent = i;
+
+                const hoy = new Date();
+                if (i === hoy.getDate() && mes === hoy.getMonth() && año === hoy.getFullYear()) {
+                    dia.classList.add("hoy");
+                }
+
+                // Usamos la función de mensaje personalizada en lugar de alert()
+                dia.addEventListener("click", () => {
+                    mostrarMensaje(`📅 Día seleccionado: ${i} de ${meses[mes]} ${año}`);
+                });
+
+                calendario.appendChild(dia);
+            }
+
+            // ===== DÍAS DEL PRÓXIMO MES PARA COMPLETAR LA CUADRÍCULA =====
+            const celdasUsadas = calendario.children.length;
+            const diasSiguientes = 42 - celdasUsadas; // 42 es el número máximo de celdas (6 filas * 7 días)
+            for (let j = 1; j <= diasSiguientes; j++) {
+                const dia = document.createElement("div");
+                dia.classList.add("dia", "otro-mes");
+                dia.textContent = j;
+                calendario.appendChild(dia);
+            }
+        };
+
+        // ===== NAVEGACIÓN ENTRE MESES =====
+        btnMesAnterior.addEventListener("click", () => {
+            fechaActual.setMonth(fechaActual.getMonth() - 1);
+            dibujarCalendario();
+        });
+
+        btnMesSiguiente.addEventListener("click", () => {
+            fechaActual.setMonth(fechaActual.getMonth() + 1);
+            dibujarCalendario();
+        });
+
+        // ===== DIBUJA EL CALENDARIO AL CARGAR LA PÁGINA =====
+        dibujarCalendario();
+    </script>
+</body>
+</html>
